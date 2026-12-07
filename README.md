@@ -123,6 +123,239 @@ bindflow report --run-dir runs/my_target_YYYYMMDD_HHMMSS
 bindflow export-wetlab --run-dir runs/my_target_YYYYMMDD_HHMMSS --top-n 10
 ```
 
+
+## Quick start
+
+This walkthrough uses a protein–protein (`p2p`) project. The `p2mol` and
+`p2cyc` variants differ only in the input files and scoring engine; the
+differences are listed at the end.
+
+### 0. Check the environment
+
+```bash
+conda activate ligandmpnn
+source env.sh
+bindflow --version
+```
+
+If `bindflow` is not found, run `python -m pip install -e .` in this directory,
+or use `python -m bindflow.cli` instead of `bindflow`.
+
+### 1. Create a project
+
+```bash
+bindflow init --mode p2p --out my_project --name my_target
+```
+
+This creates:
+
+```
+my_project/
+├── config.yaml
+├── inputs/
+└── runs/
+```
+
+Put your complex structure at `my_project/inputs/complex.pdb`. For a quick
+public test you can download one:
+
+```bash
+curl -L https://files.rcsb.org/download/1YCR.pdb -o my_project/inputs/complex.pdb
+```
+
+(Replace this with your own structure; the example PDB is only for testing.)
+
+### 2. Edit `config.yaml`
+
+The generated file is commented. The fields you will normally change are:
+
+```yaml
+project:
+  name: my_target
+  mode: p2p                 # p2p | p2mol | p2cyc
+  out_dir: runs
+
+inputs:
+  complex_pdb: inputs/complex.pdb
+
+mpnn:
+  batch_size: 20            # designs per batch
+  num_batches: 100          # total designs = batch_size * num_batches
+  target_residues: ["B17", "B18", "B19"]   # chain + PDB residue number
+
+consensus:
+  threshold: 0.5            # keep substitutions present in >= 50% of designs
+  min_count: 3
+  max_sites: 10             # keep at most this many consensus sites
+  max_combinations: 2       # 1 = singles, 2 = singles + doubles
+  max_mutants: 200
+
+scoring:
+  engine: foldx
+  replicates: 5             # engine runs per mutant
+  wt_replicates: 5
+  workers: 8
+  statistic: median
+  foldx:
+    interaction_pairs:
+      - ["A", "B"]          # sum the A-B interface energy
+```
+
+Notes:
+
+- `target_residues` use **PDB numbering and real chain IDs**. Run
+  `bindflow doctor` to see the available chains and validate each residue.
+  The example `1YCR` has an MDM2 chain A and a p53 peptide chain B; use
+  residues that `doctor` confirms actually exist.
+- The generated `p2p` template also contains `symmetry_pairs` /
+  `symmetry_weights` for a homodimer. If your structure is not a homomer
+  (for example `1YCR`), delete those two blocks.
+- `batch_size * num_batches` is the number of designed sequences. Start small
+  (`5 × 20 = 100`) while testing.
+- `max_sites` and `max_combinations` control the number of mutants:
+  \( M = \sum_{r=1}^{L} \binom{S}{r} \). `max_mutants` is a hard cap and
+  aborts before any engine starts if the calculation is too large.
+- `scoring.foldx.interaction_pairs` only affects which interface energies are
+  summed. The report also shows every pair separately.
+- For `p2mol`, set `inputs.ligand_pdb` and use `scoring.engine: smina`.
+- For `p2cyc`, set `inputs.ligand_mol2` and use `scoring.engine: rosetta`;
+  also set `scoring.rosetta.chain` and `interface`.
+
+### 3. Check before spending compute
+
+```bash
+bindflow doctor --config my_project/config.yaml
+```
+
+Expected output is a table of `PASS` lines for the structure, target residues,
+ligand (if any), LigandMPNN, PyTorch/CUDA, FoldX, smina and/or Rosetta.
+
+Typical failures:
+
+| Message | Fix |
+|---|---|
+| `chain 'X' not in structure` | read the chain list printed by `doctor`; fix `target_residues` |
+| `ligand file not found` | set `inputs.ligand_pdb` / `inputs.ligand_mol2` |
+| `FoldX binary not configured` | set `FOLDX_BIN` in `env.sh` |
+| `torch.cuda.is_available() is False` | GPU/CUDA environment issue; MPNN will be very slow on CPU |
+| `Unset environment variable` | `source env.sh` and fill in the missing path |
+
+### 4. Dry run
+
+```bash
+bindflow run --config my_project/config.yaml --stage mpnn --dry-run
+```
+
+This writes the exact LigandMPNN command to
+`runs/<project>_<timestamp>/01_mpnn/command.txt` without running it.
+
+### 5. Run the pipeline
+
+The recommended path is two steps, so you can inspect the consensus before
+spending FoldX/Rosetta time:
+
+```bash
+# 5a. generate designs and the mutant plan
+bindflow run --config my_project/config.yaml \
+  --run-dir runs/my_target --stage mpnn
+
+cat runs/my_target/01_mpnn/consensus.csv
+head runs/my_target/02_scoring/mutants_plan.csv
+
+# 5b. score the planned mutants and generate the report
+bindflow run --config my_project/config.yaml \
+  --run-dir runs/my_target --stage score,report
+```
+
+Or run everything in one command:
+
+```bash
+bindflow run --config my_project/config.yaml \
+  --run-dir runs/my_target --stage all
+```
+
+Stages:
+
+| `--stage` | What it does |
+|---|---|
+| `mpnn` | LigandMPNN design + FASTA parsing + consensus + `mutants_plan.csv` |
+| `score` | FoldX/smina/Rosetta modelling and scoring |
+| `report` | statistics, `final_ranking.csv`, figures, `report.md` |
+| `all` | all three |
+| `mpnn,score` | design + scoring, no report |
+
+If `--run-dir` is omitted, BindFlow creates
+`<project.out_dir>/<project>_<YYYYMMDD_HHMMSS>` and prints the path.
+When `--run-dir` is given, it is resolved from the current working directory.
+
+### 6. Read the results
+
+```
+runs/my_target/03_reports/final_ranking.csv
+runs/my_target/03_reports/candidates_for_wetlab.csv
+runs/my_target/03_reports/report.md
+runs/my_target/02_scoring/failures.csv
+```
+
+`final_ranking.csv` is sorted by predicted ΔΔG (more negative = tighter
+binding). Key columns:
+
+| Column | Meaning |
+|---|---|
+| `rank` | rank by ΔΔG |
+| `mutations` | mutation string, e.g. `SA74G,SB74G` |
+| `n_runs` | number of engine scores behind the summary |
+| `score_median` | median engine score over replicates |
+| `ddg` | `score(mutant) - score(WT)` |
+| `ddg_ci_low/high` | bootstrap 95% confidence interval |
+| `designed_sequence` | sequence of only the designed chain(s) |
+| `pair_*_median` | per-chain-pair energy (FoldX) |
+
+Treat `n_runs < 3` and confidence intervals that cross zero as indicative.
+`failures.csv` lists models that could not be built or scored; do not silently
+drop them from a report.
+
+### 7. Resume, report again, or export
+
+```bash
+# continue after an interruption; skips completed stages
+bindflow run --config my_project/config.yaml --run-dir runs/my_target --resume
+
+# regenerate the report from existing scores
+bindflow report --run-dir runs/my_target
+
+# export the top candidates for the wet lab
+bindflow export-wetlab --run-dir runs/my_target --top-n 10
+```
+
+Changing only `consensus.*` does not require re-running MPNN:
+
+```bash
+bindflow run --config my_project/config.yaml --run-dir runs/my_target \
+  --stage score,report --set consensus.threshold=0.3
+```
+
+If the change alters `individual_list.txt` (the mutation combinations), FoldX
+will rebuild the mutant models; otherwise it can reuse them when
+`scoring.foldx.reuse_build: true`.
+
+### 8. p2mol and p2cyc in one minute
+
+| Mode | Required inputs | Engine | Extra settings |
+|---|---|---|---|
+| `p2mol` | `complex.pdb` + `ligand.pdb` | `smina` | FoldX is still required for apo modelling; protonate the ligand or install Open Babel |
+| `p2cyc` | `complex.pdb` + `ligand.mol2` | `rosetta` | `scoring.rosetta.chain`, `interface`, `frozen_positions` |
+
+Start from the mode-specific template:
+
+```bash
+bindflow init --mode p2mol --out my_project
+bindflow init --mode p2cyc --out my_project
+```
+
+
+
+
 ### Configuration
 
 Tool paths use environment variables, so the same YAML works on another
