@@ -38,13 +38,13 @@ statistics. BindFlow addresses these explicitly:
 
 ### One-click (Linux, NVIDIA GPU recommended)
 
-Requirements: conda, git, wget, a CUDA driver compatible with the PyTorch wheel.
-
-
 clone BindFlow:
+
 ```bash
 git clone https://github.com/langjianZhu/BindFlow.git
 ```
+
+Requirements: conda, git, wget, a CUDA driver compatible with the PyTorch wheel.
 
 ```bash
 cd /path/to/BindFlow
