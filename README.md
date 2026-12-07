@@ -47,7 +47,7 @@ clone BindFlow:
 git clone https://github.com/langjianZhu/BindFlow.git
 ```
 
-Requirements: conda, git, wget, a CUDA driver compatible with the PyTorch wheel.
+Requirements: conda, git, wget, and a CUDA driver compatible with the PyTorch wheel. **(Note: A GPU is not strictly required; the pipeline can run on CPU, but it will be significantly slower for designing thousands to tens of thousands of sequences.)**
 
 ```bash
 cd BindFlow
@@ -83,13 +83,13 @@ bindflow --version
 
 ### External engines (not distributed)
 
-| Tool | Required for | How to obtain | Licence |
-|---|---|---|---|
-| LigandMPNN | all modes | cloned by the setup script | MIT |
-| FoldX 5.1 | `p2p`, `p2mol` | FoldX website / your institution | FoldX licence required |
-| smina | `p2mol` | conda-forge or upstream build | see upstream |
-| Rosetta 2026.30.post.dev+1 | `p2cyc` | RosettaCommons / your institution | Rosetta licence required |
-| Open Babel (optional) | `p2mol` ligand protonation | conda-forge / apt | GPL (called as a separate executable) |
+| Tool                       | Required for               | How to obtain                 | Licence                               |
+| -------------------------- | -------------------------- | ----------------------------- | ------------------------------------- |
+| LigandMPNN                 | all modes                  | cloned by the setup script    | MIT                                   |
+| FoldX 5.1                  | `p2p`, `p2mol`             | FoldX website / Register      | **licence required**                  |
+| smina                      | `p2mol`                    | conda-forge or upstream build | see upstream                          |
+| Rosetta 2026.30.post.dev+1 | `p2cyc`                    | RosettaCommons / Register     | **licence required**                  |
+| Open Babel (optional)      | `p2mol` ligand protonation | conda-forge / apt             | GPL (called as a separate executable) |
 
 BindFlow calls FoldX and Rosetta by path; it does not bundle or redistribute their binaries or licence files. Users must obtain their own licences.
 
@@ -147,7 +147,7 @@ or use `python -m bindflow.cli` instead of `bindflow`.
 bindflow init --mode p2p --out my_project --name my_target
 ```
 
-This creates:
+In this command, `p2p` specifies the protein complex mode, `my_project` sets the output directory, and `my_target` assigns a custom name to this design run. This will create a working directory:
 
 ```
 my_project/
@@ -156,14 +156,7 @@ my_project/
 └── runs/
 ```
 
-Put your complex structure at `my_project/inputs/complex.pdb`. For a quick
-public test you can download one:
-
-```bash
-curl -L https://files.rcsb.org/download/1YCR.pdb -o my_project/inputs/complex.pdb
-```
-
-(Replace this with your own structure; the example PDB is only for testing.)
+Then put your complex (ligand-target) structure file (PDB file) at `my_project/inputs/complex.pdb`.
 
 ### 2. Edit `config.yaml`
 
@@ -242,12 +235,11 @@ Typical failures:
 
 ### 4. Dry run
 
+**Tip:** To check for configuration errors without running the heavy computations, use the `--dry-run` flag for a lightweight test run:
 ```bash
 bindflow run --config my_project/config.yaml --stage mpnn --dry-run
 ```
 
-This writes the exact LigandMPNN command to
-`runs/<project>_<timestamp>/01_mpnn/command.txt` without running it.
 
 ### 5. Run the pipeline
 
