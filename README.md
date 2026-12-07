@@ -90,11 +90,9 @@ bindflow --version
 
 BindFlow calls FoldX and Rosetta by path; it does not bundle or redistribute their binaries or licence files. Users must obtain their own licences.
 
-Additional Notes for FoldX and Rosetta:
-
-Rosetta Disk Space: The full Rosetta suite is quite large. If you do not require the p2cyc functionality, you can skip the Rosetta deployment entirely without affecting other features.
-
-Version Compatibility: We strongly recommend using the suggested/recommended versions for both FoldX and Rosetta. Compatibility with other versions has not been tested and is currently unknown.
+**Additional Notes for FoldX and Rosetta:**
+* **Rosetta Disk Space:** The full Rosetta suite is quite large. If you do not require the `p2cyc` functionality, you can safely skip the Rosetta deployment entirely without affecting other features.
+* **Version Compatibility:** We strongly recommend using the suggested/recommended versions for both FoldX and Rosetta. Compatibility with other versions has not been tested and is currently unknown.
 
 ## Quick start
 
