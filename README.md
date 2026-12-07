@@ -83,13 +83,18 @@ bindflow --version
 | Tool | Required for | How to obtain | Licence |
 |---|---|---|---|
 | LigandMPNN | all modes | cloned by the setup script | MIT |
-| FoldX 5.x | `p2p`, `p2mol` | FoldX website / your institution | FoldX licence required |
+| FoldX 5.1 | `p2p`, `p2mol` | FoldX website / your institution | FoldX licence required |
 | smina | `p2mol` | conda-forge or upstream build | see upstream |
-| Rosetta | `p2cyc` | RosettaCommons / your institution | Rosetta licence required |
+| Rosetta 2026.30.post.dev+1 | `p2cyc` | RosettaCommons / your institution | Rosetta licence required |
 | Open Babel (optional) | `p2mol` ligand protonation | conda-forge / apt | GPL (called as a separate executable) |
 
-BindFlow calls FoldX and Rosetta by path; it does not bundle or redistribute
-their binaries or licence files. Users must obtain their own licences.
+BindFlow calls FoldX and Rosetta by path; it does not bundle or redistribute their binaries or licence files. Users must obtain their own licences.
+
+Additional Notes for FoldX and Rosetta:
+
+Rosetta Disk Space: The full Rosetta suite is quite large. If you do not require the p2cyc functionality, you can skip the Rosetta deployment entirely without affecting other features.
+
+Version Compatibility: We strongly recommend using the suggested/recommended versions for both FoldX and Rosetta. Compatibility with other versions has not been tested and is currently unknown.
 
 ## Quick start
 
