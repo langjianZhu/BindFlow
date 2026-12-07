@@ -1,9 +1,10 @@
 # BindFlow
+**Reproducible, structure-guided binder affinity optimisation for proteins,
+peptides and small molecules.**
+
 
 <img width="716" height="358" alt="BindFlow_workflow" src="https://github.com/user-attachments/assets/092f0018-d4bb-4738-bf47-c920656797e7" />
 
-**Reproducible, structure-guided binder affinity optimisation for proteins,
-peptides and small molecules.**
 
 BindFlow couples [LigandMPNN](https://github.com/dauparas/LigandMPNN) sequence
 design to physics-based rescoring. It extracts consensus mutations, enumerates
