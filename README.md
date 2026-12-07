@@ -40,8 +40,14 @@ statistics. BindFlow addresses these explicitly:
 
 Requirements: conda, git, wget, a CUDA driver compatible with the PyTorch wheel.
 
+
+clone BindFlow:
 ```bash
-cd /path/to/03_BindFlow
+git clone https://github.com/langjianZhu/BindFlow.git
+```
+
+```bash
+cd /path/to/BindFlow
 bash scripts/setup_ligandmpnn_env.sh
 ```
 
