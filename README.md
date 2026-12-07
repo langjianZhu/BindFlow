@@ -47,7 +47,7 @@ git clone https://github.com/langjianZhu/BindFlow.git
 Requirements: conda, git, wget, a CUDA driver compatible with the PyTorch wheel.
 
 ```bash
-cd /path/to/BindFlow
+cd BindFlow
 bash scripts/setup_ligandmpnn_env.sh
 ```
 
