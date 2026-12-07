@@ -1,0 +1,13 @@
+name: bindflow
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy>=1.21
+  - pandas>=1.5
+  - matplotlib>=3.6
+  - pyyaml>=6.0
+  - pip
+# After creation:  python -m pip install -e .
+# LigandMPNN itself needs PyTorch/CUDA.  Either install it in this environment
+# or point tools.mpnn_python at an existing `ligandmpnn` environment.

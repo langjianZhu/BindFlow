@@ -1,0 +1,19 @@
+project_name: legacy_demo
+paths:
+  mpnn_dir: /nonexistent/LigandMPNN
+  input_pdb: mini_complex.pdb
+  out_dir: runs
+  ligand_pdb: mini_ligand.pdb
+  smina_bin: /nonexistent/smina
+mpnn_params:
+  temperature: 0.1
+  batch_size: 2
+  num_seqs: 5
+  target_residues: ["C6"]
+foldx_params:
+  enable_foldx: true
+  automatic_site_selection: true
+  foldx_binary: /nonexistent/foldx
+  max_combinations_len: 2
+  number_of_runs: 3
+  mutant_workers: 2

@@ -1,0 +1,51 @@
+# BindFlow: protein-protein interface optimisation
+project:
+  name: __PROJECT_NAME__
+  mode: p2p
+  out_dir: runs
+  seed: 0
+
+inputs:
+  complex_pdb: inputs/complex.pdb
+
+tools:
+  # Directory containing LigandMPNN run.py
+  ligandmpnn_dir: ${LIGANDMPNN_DIR}
+  # Interpreter of the conda environment that can import torch (e.g. env ligandmpnn)
+  mpnn_python: ${MPNN_PYTHON}
+  foldx_bin: ${FOLDX_BIN}
+
+mpnn:
+  temperature: 0.1
+  batch_size: 20
+  num_batches: 100
+  target_residues: ["A74", "A105", "B74", "B105"]
+  # Optional homomer symmetry: both positions receive the same substitution.
+  symmetry_pairs:
+    - ["A74", "B74"]
+    - ["A105", "B105"]
+  symmetry_weights:
+    - [0.5, 0.5]
+    - [0.5, 0.5]
+  rank_by: ligand_confidence
+  top_n: 20
+
+consensus:
+  threshold: 0.5
+  min_count: 3
+  max_sites: 10
+  enforce_symmetry: true
+  max_combinations: 3
+  max_mutants: 500
+
+scoring:
+  engine: foldx
+  replicates: 5
+  wt_replicates: 5
+  workers: 8
+  statistic: median
+  foldx:
+    # Sum interaction energies only for these chain pairs.
+    interaction_pairs:
+      - ["A", "B"]
+    repair: true

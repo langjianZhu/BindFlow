@@ -1,0 +1,51 @@
+# BindFlow: cyclic-peptide / peptide interface optimisation with Rosetta
+project:
+  name: __PROJECT_NAME__
+  mode: p2cyc
+  out_dir: runs
+  seed: 0
+
+inputs:
+  complex_pdb: inputs/complex.pdb
+  # Ligand parameters for Rosetta (non-covalent or covalent ligand present in the PDB)
+  ligand_mol2: inputs/ligand.mol2
+
+tools:
+  ligandmpnn_dir: ${LIGANDMPNN_DIR}
+  mpnn_python: ${MPNN_PYTHON}
+  rosetta_bin: ${ROSETTA_BIN}
+  # Optional: directory containing molfile_to_params.py
+  rosetta_python_scripts: null
+
+mpnn:
+  temperature: 0.15
+  batch_size: 20
+  num_batches: 500
+  target_residues: ["C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"]
+  rank_by: ligand_confidence
+  top_n: 20
+
+consensus:
+  threshold: 0.5
+  min_count: 3
+  max_sites: 10
+  max_combinations: 2
+  max_mutants: 200
+
+scoring:
+  engine: rosetta
+  replicates: 5
+  wt_replicates: 5
+  workers: 8
+  statistic: median
+  rosetta:
+    # Chain that carries the designed peptide
+    chain: C
+    # Two-chain interface passed to InterfaceAnalyzer, e.g. A_C
+    interface: A_C
+    # Residues that must never be mutated (PDB numbering)
+    frozen_positions: [1, 11]
+    score_function: ref2015
+    relax: true
+    pack_separated: true
+    ignore_unrecognized_res: true

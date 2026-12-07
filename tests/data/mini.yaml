@@ -1,0 +1,19 @@
+project:
+  name: mini
+  mode: p2p
+  out_dir: runs
+inputs:
+  complex_pdb: mini_complex.pdb
+tools:
+  mpnn_python: python
+mpnn:
+  target_residues: ["C6"]
+  batch_size: 1
+  num_batches: 1
+consensus:
+  threshold: 0.5
+  min_count: 1
+  max_sites: 5
+  max_combinations: 2
+scoring:
+  engine: none

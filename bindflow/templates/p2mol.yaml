@@ -1,0 +1,51 @@
+# BindFlow: protein-small-molecule affinity optimisation
+project:
+  name: __PROJECT_NAME__
+  mode: p2mol
+  out_dir: runs
+  seed: 0
+
+inputs:
+  complex_pdb: inputs/complex.pdb
+  # Ligand-only PDB with the pose to be re-scored (same frame as complex_pdb)
+  ligand_pdb: inputs/ligand.pdb
+  # Optional: override the HETATM residue name detected from the structures
+  ligand_resname: null
+
+tools:
+  ligandmpnn_dir: ${LIGANDMPNN_DIR}
+  mpnn_python: ${MPNN_PYTHON}
+  # FoldX is used only to rebuild mutant side chains (apo)
+  foldx_bin: ${FOLDX_BIN}
+  smina_bin: ${SMINA_BIN}
+
+mpnn:
+  temperature: 0.1
+  batch_size: 50
+  num_batches: 100
+  target_residues: ["A41", "A43", "A44", "A45"]
+  rank_by: ligand_confidence
+  top_n: 20
+
+consensus:
+  threshold: 0.5
+  min_count: 3
+  max_sites: 8
+  max_combinations: 3
+  max_mutants: 500
+
+scoring:
+  engine: smina
+  replicates: 3
+  wt_replicates: 3
+  workers: 8
+  statistic: median
+  smina:
+    local_only: true
+    minimize: true
+    exhaustiveness: 8
+    # Mutated side chains are treated as flexible during re-minimisation.
+    flex_residues: true
+    # "auto" uses obabel -h when the ligand has no hydrogens.
+    protonate: auto
+    keep_het: []

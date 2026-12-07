@@ -1,0 +1,10 @@
+>mini, T=0.1, seed=1, num_res=6, num_ligand_res=3, use_ligand_context=True, batch_size=2, number_of_batches=2
+AGS:YPC
+>id=1, T=0.1, seed=1, overall_confidence=0.90, ligand_confidence=0.80, seq_rec=0.5
+AGS:YSC
+>id=2, T=0.1, seed=1, overall_confidence=0.80, ligand_confidence=0.70, seq_rec=0.5
+AGS:YAC
+>id=3, T=0.1, seed=1, overall_confidence=0.70, ligand_confidence=0.60, seq_rec=0.5
+AGS:YSC
+>id=4, T=0.1, seed=1, overall_confidence=0.60, ligand_confidence=0.50, seq_rec=0.5
+AGS:YSC
