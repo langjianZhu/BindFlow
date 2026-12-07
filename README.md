@@ -98,6 +98,8 @@ BindFlow calls FoldX and Rosetta by path; it does not bundle or redistribute the
 * **Version Compatibility:** We strongly recommend using the suggested/recommended versions for both FoldX and Rosetta. Compatibility with other versions has not been tested and is currently unknown.
 
 ## Quick start
+**If you just want to run the pipeline with default settings, use the following command:**
+One-click Run All 
 
 ```bash
 conda activate ligandmpnn
@@ -112,7 +114,7 @@ bindflow run    --config my_project/config.yaml --dry-run
 bindflow run    --config my_project/config.yaml
 ```
 
-Run stages separately:
+Or run stages separately:
 
 ```bash
 # MPNN also writes 01_mpnn/consensus.csv and 02_scoring/mutants_plan.csv
@@ -124,7 +126,10 @@ bindflow export-wetlab --run-dir runs/my_target_YYYYMMDD_HHMMSS --top-n 10
 ```
 
 
-## Quick start
+## Detailed Guide
+(Optional: You can put the detailed guide inside a collapsible block to keep the README clean)
+
+<details> <summary>Click to expand the detailed walkthrough</summary>
 
 This walkthrough uses a protein–protein (`p2p`) project. The `p2mol` and
 `p2cyc` variants differ only in the input files and scoring engine; the
@@ -344,7 +349,7 @@ Start from the mode-specific template:
 bindflow init --mode p2mol --out my_project
 bindflow init --mode p2cyc --out my_project
 ```
-
+</details> ```
 
 
 
