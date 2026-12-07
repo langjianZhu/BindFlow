@@ -144,8 +144,10 @@ def doctor(cfg: Config, check_tools: bool = True) -> int:
         try:
             import shlex
             py_cmd = shlex.split(py)
-            result = subprocess.run(py_cmd + ["-c", "import torch;print(torch.__version__, torch.cuda.is_available())"],
-                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
+            result = subprocess.run(
+                py_cmd + ["-c", "import torch, prody, pkg_resources;"
+                                 "print(torch.__version__, torch.cuda.is_available())"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
             if result.returncode == 0:
                 _status(rows, "PASS", "MPNN python / torch", result.stdout.strip())
                 if "True" not in result.stdout:
