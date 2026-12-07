@@ -18,6 +18,9 @@
 #   bash scripts/setup_ligandmpnn_env.sh --skip-weights --skip-clone
 set -euo pipefail
 
+# A system PYTHONPATH can make the conda env import Debian's pip (PEP 668).
+unset PYTHONPATH PYTHONHOME
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Preserve tool paths from an existing env.sh unless overridden by arguments.
@@ -103,9 +106,17 @@ if [[ ! -x "$PY" ]]; then
     echo "ERROR: env Python not found: $PY" >&2
     exit 1
 fi
-if ! "$PY" -m pip --version >/dev/null 2>&1; then
-    echo "Installing pip into $ENV_NAME ..."
-    conda install -y -n "$ENV_NAME" pip
+PIP_FILE="$("$PY" -c 'import pip; print(pip.__file__)' 2>/dev/null || true)"
+if [[ "$PIP_FILE" != "$CONDA_PREFIX"/* ]]; then
+    echo "pip is not from the conda env (got '${PIP_FILE:-<missing>}')."
+    echo "Installing pip/setuptools inside $ENV_NAME with conda ..."
+    conda install -y -n "$ENV_NAME" -c conda-forge "setuptools<81" wheel pip
+    PIP_FILE="$("$PY" -c 'import pip; print(pip.__file__)')"
+fi
+if [[ "$PIP_FILE" != "$CONDA_PREFIX"/* ]]; then
+    echo "ERROR: pip still resolves outside $CONDA_PREFIX: $PIP_FILE" >&2
+    echo "Check PYTHONPATH/PYTHONHOME and that $ENV_NAME is a real conda env." >&2
+    exit 1
 fi
 echo "Using Python: $PY"
 "$PY" -c 'import sys; print(sys.version.split()[0], sys.prefix)'
@@ -146,7 +157,9 @@ done
 
 # --- Python deps + BindFlow ----------------------------------------------
 # Always invoke pip through the env's own interpreter, never the system pip.
-"$PY" -m pip install --upgrade pip
+# prody 2.4.1 still imports pkg_resources, which is shipped by setuptools.
+# Newer Python/pip envs do not install setuptools automatically.
+"$PY" -m pip install --upgrade pip "setuptools<81" wheel
 if [[ "$SKIP_DEPS" -eq 0 ]]; then
     "$PY" -m pip install -r "$LIGANDMPNN_DIR/requirements.txt"
 else
