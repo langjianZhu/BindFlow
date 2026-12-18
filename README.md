@@ -3,7 +3,7 @@
 peptides and small molecules.**
 
 
-![Uploading BindFlow_workflow.png…]()
+<img width="907" height="454" alt="BindFlow_workflow" src="https://github.com/user-attachments/assets/902e679e-d8b5-4ad2-979d-93563902dacf" />
 
 
 BindFlow couples [LigandMPNN](https://github.com/dauparas/LigandMPNN) sequence
